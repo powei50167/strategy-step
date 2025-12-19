@@ -1,0 +1,138 @@
+:root{
+  --bg:#0b1020;
+  --card:#121b34;
+  --text:#e6e9f5;
+  --muted:#aab3d6;
+  --line:rgba(255,255,255,.12);
+  --accent:#7c5cff;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family:"Microsoft JhengHei", system-ui;
+  background:linear-gradient(180deg,var(--bg),#070a14 70%);
+  color:var(--text);
+}
+
+.wrap{max-width:1800px;margin:0 auto;padding:20px}
+
+.card{
+  background:rgba(255,255,255,.04);
+  border:1px solid var(--line);
+  border-radius:16px;
+  margin-bottom:16px;
+}
+
+.hd{padding:14px}
+.hd h2{margin:0;font-size:14px}
+
+.bd{padding:14px}
+
+.filters{
+  display:grid;
+  grid-template-columns:repeat(12,1fr);
+  gap:10px;
+}
+
+.f{grid-column:span 3}
+.f.w2{grid-column:span 2}
+
+label{font-size:12px;color:var(--muted)}
+
+input,select{
+  width:100%;
+  padding:10px;
+  border-radius:12px;
+  background:#0b1020;
+  border:1px solid var(--line);
+  color:var(--text);
+}
+
+.actions{
+  display:flex;
+  justify-content:flex-end;
+  gap:10px;
+  margin-top:12px;
+}
+
+.btn{
+  padding:10px 14px;
+  border-radius:12px;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.05);
+  color:var(--text);
+  cursor:pointer;
+}
+
+.btn.primary{
+  background:linear-gradient(135deg,#7c5cff,#22d3ee);
+  border:none;
+}
+
+.tableWrap{padding-bottom:10px}
+
+.toolbar{
+  display:flex;
+  justify-content:space-between;
+  padding:10px 14px;
+  border-bottom:1px solid var(--line);
+}
+
+.tableScroll{
+  overflow:auto;
+  max-height:65vh;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+}
+
+thead th{
+  position:sticky;
+  top:0;
+  background:#0b1020;
+  font-size:12px;
+  color:var(--muted);
+  padding:10px;
+  border-bottom:1px solid var(--line);
+  cursor:pointer;
+  white-space:nowrap;
+}
+
+tbody td{
+  padding:10px;
+  font-size:16px;
+  border-bottom:1px solid rgba(255,255,255,.06);
+  white-space:nowrap;
+}
+
+tbody tr:hover{
+  background:rgba(124,92,255,.08);
+}
+
+.right{text-align:right}
+.center{text-align:center}
+.mono{font-family:monospace}
+
+
+
+
+
+/* 預設置中 */
+tbody td,
+thead th {
+  text-align: center;
+}
+
+/* 覆蓋：數字欄位靠右 */
+.right {
+  text-align: right !important;
+}
+
+/* 如果有需要強制置中的欄位 */
+.center {
+  text-align: center !important;
+}
