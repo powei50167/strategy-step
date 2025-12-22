@@ -123,8 +123,15 @@ function renderTable(){
   $("pageInfo").textContent =
     `${state.page} / ${totalPages}（每頁 ${state.pageSize}）`;
 
-  tb.innerHTML = rows.map(r=>`
-    <tr>
+  const formatValue = value => {
+    if (value === null || value === undefined || value === "" || Number.isNaN(value)) {
+      return "-";
+    }
+    return value;
+  };
+
+  tb.innerHTML = rows.map((r, idx)=>`
+    <tr class="mainRow" data-row="${idx}">
       <td class="mono">${r.run_id}</td>
       <td class="mono">${r.account_no}</td>
       <td>${r.product}</td>
@@ -133,19 +140,64 @@ function renderTable(){
       <td>${r.step_seq}</td>
       <td>${r.step_type}</td>
       <td>${r.step_sub_type}</td>
-      <td class="mono">${r.order_no||"-"}</td>
-      <td class="center">${r.order_side||"-"}</td>
-      <td>${r.order_price_type||"-"}</td>
-      <td class="right">${r.order_price||"-"}</td>
-      <td class="right">${r.order_qty||"-"}</td>
-      <td class="right">${r.required_qty_step||"-"}</td>
-      <td class="right">${r.required_qty_recheck||"-"}</td>
-      <td>${r.limit_flag||"-"}</td>
-      <td>${r.message_flag||"-"}</td>
-      <td>${r.risk_flag||"-"}</td>
       <td>${renderStatus(r.result_status)}</td>
       <td>${r.start_time}</td>
       <td>${r.operator_id}</td>
+      <td>
+        <button class="expandBtn" data-target="detail-${idx}" aria-expanded="false">
+          <span class="label">展開</span>
+          <span class="chevron">▾</span>
+        </button>
+      </td>
+    </tr>
+    <tr class="detailRow" id="detail-${idx}">
+      <td class="detailCell" colspan="12">
+        <div class="detailPanel">
+          <div class="detailHeader">委託資訊</div>
+          <div class="detailGrid">
+            <div class="detailItem">
+              <span>委託書號</span>
+              <strong class="mono">${formatValue(r.order_no)}</strong>
+            </div>
+            <div class="detailItem">
+              <span>買賣別</span>
+              <strong>${formatValue(r.order_side)}</strong>
+            </div>
+            <div class="detailItem">
+              <span>委託別</span>
+              <strong>${formatValue(r.order_price_type)}</strong>
+            </div>
+            <div class="detailItem">
+              <span>委託價</span>
+              <strong>${formatValue(r.order_price)}</strong>
+            </div>
+            <div class="detailItem">
+              <span>委託口數</span>
+              <strong>${formatValue(r.order_qty)}</strong>
+            </div>
+            <div class="detailItem">
+              <span>需委託口數(執行前)</span>
+              <strong>${formatValue(r.required_qty_step)}</strong>
+            </div>
+            <div class="detailItem">
+              <span>需委託口數(重查)</span>
+              <strong>${formatValue(r.required_qty_recheck)}</strong>
+            </div>
+            <div class="detailItem">
+              <span>漲跌停</span>
+              <strong>${formatValue(r.limit_flag)}</strong>
+            </div>
+            <div class="detailItem">
+              <span>簡訊已送達</span>
+              <strong>${formatValue(r.message_flag)}</strong>
+            </div>
+            <div class="detailItem">
+              <span>風險類別</span>
+              <strong>${formatValue(r.risk_flag)}</strong>
+            </div>
+          </div>
+        </div>
+      </td>
     </tr>
   `).join("");
 }
@@ -218,6 +270,22 @@ bind("applyBtn","click",applyFilters);
 bind("resetBtn","click",()=>location.reload());
 bind("prevBtn","click",()=>{state.page--;renderTable();});
 bind("nextBtn","click",()=>{state.page++;renderTable();});
+
+const tableBody = $("tb");
+if (tableBody) {
+  tableBody.addEventListener("click", event => {
+    const button = event.target.closest(".expandBtn");
+    if (!button) return;
+    const targetId = button.dataset.target;
+    const detailRow = document.getElementById(targetId);
+    if (!detailRow) return;
+    const isOpen = detailRow.classList.toggle("is-open");
+    button.classList.toggle("is-open", isOpen);
+    button.setAttribute("aria-expanded", String(isOpen));
+    const label = button.querySelector(".label");
+    if (label) label.textContent = isOpen ? "收合" : "展開";
+  });
+}
 
 document.querySelectorAll("thead th[data-k]").forEach(th=>{
   th.addEventListener("click",()=>{
