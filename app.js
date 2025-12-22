@@ -56,6 +56,7 @@ function applyFilters(){
   const account = $("account_no")?.value || "";
   const runId = $("run_id")?.value || "";
   const keyword = $("keyword")?.value || "";
+  const hideCheckSteps = $("hide_check_steps")?.checked ?? false;
 
   state.pageSize = parseInt($("page_size")?.value || 20);
 
@@ -67,6 +68,11 @@ function applyFilters(){
     if(product && !String(r.product).includes(product)) return false;
     if(account && String(r.account_no)!==account) return false;
     if(runId && String(r.run_id)!==runId) return false;
+    if (hideCheckSteps) {
+      const isCheckStep = String(r.step_type).toUpperCase() === "CHECK";
+      const isHiddenSeq = String(r.step_seq) === "999";
+      if (isCheckStep && isHiddenSeq) return false;
+    }
     if(keyword){
       const pool = [
         r.strategy_type,
@@ -250,6 +256,7 @@ function renderActiveFilters(){
     ["商品", $("product")?.value],
     ["帳號", $("account_no")?.value],
     ["Run ID", $("run_id")?.value],
+    ["顯示設定", $("hide_check_steps")?.checked ? "隱藏999 CHECK步驟" : ""],
     ["關鍵字", $("keyword")?.value]
   ].filter(([, value]) => value);
 
