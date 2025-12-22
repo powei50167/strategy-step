@@ -11,20 +11,7 @@
 <div class="wrap">
 
   <header class="pageHeader">
-    <div>
-      <p class="eyebrow">Strategy Monitoring</p>
-      <h1>策略步驟明細查詢</h1>
-      <p class="subtext">統一檢視策略執行結果與委託資訊，支援快速篩選與即時摘要。</p>
-    </div>
     <div class="headerMeta">
-      <div class="metaItem">
-        <span class="metaLabel">最近更新</span>
-        <span class="metaValue" id="lastUpdated">-</span>
-      </div>
-      <div class="metaItem">
-        <span class="metaLabel">顯示筆數</span>
-        <span class="metaValue">每頁 50 筆</span>
-      </div>
     </div>
   </header>
 
@@ -56,18 +43,6 @@
   <div class="card">
     <div class="hd"><h2>查詢條件</h2></div>
     <div class="bd">
-      <div class="filtersHeader">
-        <div>
-          <h3>快速篩選</h3>
-          <p>輸入關鍵字或挑選條件，即時縮小搜尋範圍。</p>
-        </div>
-        <div class="fixedPageSize">
-          <span>每頁筆數</span>
-          <strong>50</strong>
-          <small>固定顯示</small>
-        </div>
-      </div>
-
       <div class="filters">
 
         <div class="f w4">
@@ -116,6 +91,16 @@
             <input type="checkbox" id="hide_check_steps" checked />
             隱藏999 CHECK步驟
           </label>
+        </div>
+
+        <div class="f">
+          <label>每頁筆數</label>
+          <select id="page_size">
+            <option>10</option>
+            <option selected>20</option>
+            <option>50</option>
+            <option>100</option>
+          </select>
         </div>
 
       </div>
