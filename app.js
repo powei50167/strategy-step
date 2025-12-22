@@ -14,7 +14,7 @@ const state = {
   data: [],
   filtered: [],
   page: 1,
-  pageSize: 20,
+  pageSize: 50,
   sortKey: "start_time",
   sortDir: "desc"
 };
@@ -57,8 +57,6 @@ function applyFilters(){
   const runId = $("run_id")?.value || "";
   const keyword = $("keyword")?.value || "";
   const hideCheckSteps = $("hide_check_steps")?.checked ?? false;
-
-  state.pageSize = parseInt($("page_size")?.value || 20);
 
   state.filtered = state.data.filter(r=>{
     if(strategy && r.strategy_type!==strategy) return false;
