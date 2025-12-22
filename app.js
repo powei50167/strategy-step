@@ -33,7 +33,8 @@ const state = {
   page: 1,
   pageSize: 15, // 稍微減少每頁筆數以適配高度
   sortKey: "start_time",
-  sortDir: "desc"
+  sortDir: "desc",
+  showStepSeq999: true
 };
 
 /**********************
@@ -1261,6 +1262,7 @@ function applyFilters() {
     if (f_prod && !String(item.product).toLowerCase().includes(f_prod)) return false;
     if (f_step && item.step_type !== f_step) return false;
     if (f_status && item.msg_status !== f_status) return false;
+    if (!state.showStepSeq999 && String(item.step_seq) === "999") return false;
     return true;
   });
 
@@ -1293,6 +1295,7 @@ function updateSummaryChips() {
     ["Prod", $("filter_product").value],
     ["Step", $("filter_step_type").value],
     ["Status", $("filter_status").value],
+    ["StepSeq999", state.showStepSeq999 ? "" : "Hidden"],
   ].filter(x => x[1]);
 
   if(entries.length === 0){
@@ -1394,12 +1397,52 @@ function renderTable() {
 
             <div class="detail-group">
                <div class="detail-item">
-                 <span class="detail-label">Filled Qty</span>
-                 <span class="detail-value mono">${formatNum(row.filled_qty)}</span>
+                 <span class="detail-label">Order No</span>
+                 <span class="detail-value mono">${row.order_no || '-'}</span>
                </div>
                <div class="detail-item">
-                 <span class="detail-label">Filled Price</span>
-                 <span class="detail-value mono">${formatNum(row.filled_price)}</span>
+                 <span class="detail-label">Order Side</span>
+                 <span class="detail-value">${row.order_side || '-'}</span>
+               </div>
+            </div>
+
+            <div class="detail-group">
+               <div class="detail-item">
+                 <span class="detail-label">Order Price Type</span>
+                 <span class="detail-value">${row.order_price_type || '-'}</span>
+               </div>
+               <div class="detail-item">
+                 <span class="detail-label">Required Qty Step</span>
+                 <span class="detail-value mono">${formatNum(row.required_qty_step)}</span>
+               </div>
+            </div>
+
+            <div class="detail-group">
+               <div class="detail-item">
+                 <span class="detail-label">Required Qty Recheck</span>
+                 <span class="detail-value mono">${formatNum(row.required_qty_recheck)}</span>
+               </div>
+               <div class="detail-item">
+                 <span class="detail-label">Qty Flag</span>
+                 <span class="detail-value">${row.qty_flag || '-'}</span>
+               </div>
+            </div>
+
+            <div class="detail-group">
+               <div class="detail-item">
+                 <span class="detail-label">Limit Flag</span>
+                 <span class="detail-value">${row.limit_flag || '-'}</span>
+               </div>
+               <div class="detail-item">
+                 <span class="detail-label">Message Flag</span>
+                 <span class="detail-value">${row.message_flag || '-'}</span>
+               </div>
+            </div>
+
+            <div class="detail-group">
+               <div class="detail-item">
+                 <span class="detail-label">Risk Flag</span>
+                 <span class="detail-value">${row.risk_flag || '-'}</span>
                </div>
             </div>
             
@@ -1431,6 +1474,11 @@ bind("resetBtn", "click", () => {
   document.querySelectorAll("select").forEach(s => s.selectedIndex = 0);
   applyFilters();
 });
+bind("toggleStep999Btn", "click", () => {
+  state.showStepSeq999 = !state.showStepSeq999;
+  updateStepSeqToggle();
+  applyFilters();
+});
 bind("prevBtn", "click", () => { if(state.page > 1) { state.page--; renderTable(); }});
 bind("nextBtn", "click", () => { 
   const totalPages = Math.ceil(state.filtered.length / state.pageSize);
@@ -1454,6 +1502,14 @@ if (tb) {
   });
 }
 
+function updateStepSeqToggle() {
+  const btn = $("toggleStep999Btn");
+  if (!btn) return;
+  btn.innerHTML = state.showStepSeq999
+    ? '<i class="ri-eye-off-line"></i> 隱藏 999 步驟'
+    : '<i class="ri-eye-line"></i> 顯示 999 步驟';
+}
+
 // 排序事件
 document.querySelectorAll("th[data-k]").forEach(th => {
   th.addEventListener("click", () => {
@@ -1471,3 +1527,4 @@ document.querySelectorAll("th[data-k]").forEach(th => {
 
 // 初始化
 init();
+updateStepSeqToggle();
