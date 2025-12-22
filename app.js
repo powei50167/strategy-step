@@ -55,6 +55,7 @@ function applyFilters(){
   const product = $("product")?.value || "";
   const account = $("account_no")?.value || "";
   const runId = $("run_id")?.value || "";
+  const keyword = $("keyword")?.value || "";
 
   state.pageSize = parseInt($("page_size")?.value || 20);
 
@@ -66,6 +67,18 @@ function applyFilters(){
     if(product && !String(r.product).includes(product)) return false;
     if(account && String(r.account_no)!==account) return false;
     if(runId && String(r.run_id)!==runId) return false;
+    if(keyword){
+      const pool = [
+        r.strategy_type,
+        r.product,
+        r.account_no,
+        r.run_id,
+        r.step_type,
+        r.step_sub_type,
+        r.order_no
+      ].join(" ");
+      if(!pool.toLowerCase().includes(keyword.toLowerCase())) return false;
+    }
     return true;
   });
 
@@ -92,6 +105,8 @@ function sortData(){
  **********************/
 function render(){
   renderTable();
+  renderSummary();
+  renderActiveFilters();
 }
 
 function renderTable(){
@@ -128,10 +143,71 @@ function renderTable(){
       <td>${r.limit_flag||"-"}</td>
       <td>${r.message_flag||"-"}</td>
       <td>${r.risk_flag||"-"}</td>
-      <td>${r.result_status}</td>
+      <td>${renderStatus(r.result_status)}</td>
       <td>${r.start_time}</td>
       <td>${r.operator_id}</td>
     </tr>
+  `).join("");
+}
+
+function renderStatus(status){
+  if(!status) return "-";
+  const normalized = String(status).toUpperCase();
+  if(normalized === "SUCCESS") return `<span class="statusBadge success">SUCCESS</span>`;
+  if(normalized === "FAIL" || normalized === "FAILED") {
+    return `<span class="statusBadge fail">${status}</span>`;
+  }
+  return `<span class="statusBadge warn">${status}</span>`;
+}
+
+function renderSummary(){
+  const total = state.data.length;
+  const filtered = state.filtered.length;
+  const success = state.filtered.filter(r=>String(r.result_status).toUpperCase()==="SUCCESS").length;
+  const fail = state.filtered.filter(r=>String(r.result_status).toUpperCase()==="FAIL").length;
+  const strategies = uniq(state.filtered.map(r=>r.strategy_type)).length;
+  const lastUpdated = state.filtered.reduce((latest, item)=>{
+    const ts = new Date(item.start_time).getTime();
+    return ts > latest ? ts : latest;
+  }, 0);
+  const successRate = filtered ? Math.round((success / filtered) * 100) : 0;
+
+  if($("totalCount")) $("totalCount").textContent = total.toLocaleString();
+  if($("filteredCount")) $("filteredCount").textContent = filtered.toLocaleString();
+  if($("successCount")) $("successCount").textContent = success.toLocaleString();
+  if($("failCount")) $("failCount").textContent = fail.toLocaleString();
+  if($("strategyCount")) $("strategyCount").textContent = strategies.toLocaleString();
+  if($("successRate")) $("successRate").textContent = `${successRate}% 成功率`;
+  if($("lastUpdated")) {
+    $("lastUpdated").textContent = lastUpdated ? new Date(lastUpdated).toLocaleString() : "-";
+  }
+  if($("filteredHint")) {
+    $("filteredHint").textContent = filtered ? "依條件更新" : "目前無符合資料";
+  }
+}
+
+function renderActiveFilters(){
+  const container = $("activeFilters");
+  if(!container) return;
+
+  const entries = [
+    ["策略類型", $("strategy_type")?.value],
+    ["步驟類型", $("step_type")?.value],
+    ["步驟子類型", $("step_sub_type")?.value],
+    ["結果", $("result_status")?.value],
+    ["商品", $("product")?.value],
+    ["帳號", $("account_no")?.value],
+    ["Run ID", $("run_id")?.value],
+    ["關鍵字", $("keyword")?.value]
+  ].filter(([, value]) => value);
+
+  if(entries.length === 0){
+    container.innerHTML = `<span class="trend">尚未套用任何條件。</span>`;
+    return;
+  }
+
+  container.innerHTML = entries.map(([label, value])=>`
+    <span class="filterTag"><span>${label}</span>${value}</span>
   `).join("");
 }
 

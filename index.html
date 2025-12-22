@@ -10,11 +10,57 @@
 <body>
 <div class="wrap">
 
+  <header class="pageHeader">
+    <div>
+      <p class="eyebrow">策略監控中心</p>
+      <h1>策略步驟明細查詢</h1>
+      <p class="subtext">快速篩選、即時摘要、狀態一目了然。</p>
+    </div>
+    <div class="headerMeta">
+      <div class="metaItem">
+        <span class="metaLabel">最近更新</span>
+        <span class="metaValue" id="lastUpdated">-</span>
+      </div>
+      <div class="metaItem">
+        <span class="metaLabel">資料筆數</span>
+        <span class="metaValue" id="totalCount">-</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="summaryGrid">
+    <div class="summaryCard">
+      <p>符合條件筆數</p>
+      <h3 id="filteredCount">-</h3>
+      <span class="trend" id="filteredHint">套用條件後更新</span>
+    </div>
+    <div class="summaryCard success">
+      <p>成功步驟</p>
+      <h3 id="successCount">-</h3>
+      <span class="trend" id="successRate">-</span>
+    </div>
+    <div class="summaryCard danger">
+      <p>異常 / 失敗</p>
+      <h3 id="failCount">-</h3>
+      <span class="trend">優先檢視異常</span>
+    </div>
+    <div class="summaryCard">
+      <p>策略數量</p>
+      <h3 id="strategyCount">-</h3>
+      <span class="trend">跨策略統計</span>
+    </div>
+  </section>
+
   <!-- 查詢條件 -->
   <div class="card">
     <div class="hd"><h2>查詢條件</h2></div>
     <div class="bd">
       <div class="filters">
+
+        <div class="f w4">
+          <label>關鍵字</label>
+          <input id="keyword" placeholder="策略、商品、帳號、步驟說明..." />
+        </div>
 
         <div class="f w2">
           <label>策略類型</label>
@@ -63,8 +109,10 @@
 
       </div>
 
+      <div class="activeFilters" id="activeFilters"></div>
+
       <div class="actions">
-        <button class="btn" id="resetBtn">重設</button>
+        <button class="btn ghost" id="resetBtn">重設</button>
         <button class="btn" id="exportBtn">匯出 CSV</button>
         <button class="btn primary" id="applyBtn">套用</button>
       </div>
