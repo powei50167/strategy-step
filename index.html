@@ -3,152 +3,135 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>策略步驟明細查詢</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
 </head>
 
 <body>
-<div class="wrap">
+<div class="app-layout">
+  
 
-  <header class="pageHeader">
-    <div class="headerMeta">
-    </div>
-  </header>
+  <main class="main-content">
+    
+    <header class="page-header">
+      <div>
+        <h1 class="title">策略執行明細</h1>
+      </div>
+      <div class="actions-top">
+        <button class="btn ghost" id="resetBtn"><i class="ri-refresh-line"></i> 重設</button>
+        <button class="btn outline" id="exportBtn"><i class="ri-download-2-line"></i> 匯出 CSV</button>
+      </div>
+    </header>
 
-  <section class="summaryGrid">
-    <div class="summaryCard">
-      <p>帳號數量</p>
-      <h3 id="strategyCount">-</h3>
-      <span class="trend">跨策略統計</span>
-    </div>
-    <div class="summaryCard">
-      <p>總步驟數</p>
-      <h3 id="filteredCount">-</h3>
-      <span class="trend" id="filteredHint">套用條件後更新</span>
-    </div>
-    <div class="summaryCard success">
-      <p>成功步驟</p>
-      <h3 id="successCount">-</h3>
-      <span class="trend" id="successRate">-</span>
-    </div>
-    <div class="summaryCard danger">
-      <p>異常 / 失敗</p>
-      <h3 id="failCount">-</h3>
-      <span class="trend">優先檢視異常</span>
-    </div>
-
-  </section>
-
-  <!-- 查詢條件 -->
-  <div class="card">
-    <div class="hd"><h2>查詢條件</h2></div>
-    <div class="bd">
-      <div class="filters">
-
-        <div class="f w4">
-          <label>關鍵字</label>
-          <input id="keyword" placeholder="策略、商品、帳號、步驟說明..." />
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon info"><i class="ri-server-line"></i></div>
+        <div class="stat-info">
+          <p class="stat-label">代沖銷帳號數</p>
+          <h3 class="stat-value" id="strategyCount">-</h3>
         </div>
-
-        <div class="f w2">
-          <label>策略類型</label>
-          <select id="strategy_type"></select>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon primary"><i class="ri-file-list-3-line"></i></div>
+        <div class="stat-info">
+          <p class="stat-label">總步驟數</p>
+          <h3 class="stat-value" id="filteredCount">-</h3>
         </div>
-
-        <div class="f w2">
-          <label>步驟類型</label>
-          <select id="step_type"></select>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon success"><i class="ri-checkbox-circle-line"></i></div>
+        <div class="stat-info">
+          <p class="stat-label">成功執行</p>
+          <h3 class="stat-value" id="successCount">-</h3>
+          <span class="stat-trend success" id="successRate">-</span>
         </div>
-
-        <div class="f w2">
-          <label>步驟子類型</label>
-          <select id="step_sub_type"></select>
+      </div>
+      <div class="stat-card danger-glow">
+        <div class="stat-icon danger"><i class="ri-alert-line"></i></div>
+        <div class="stat-info">
+          <p class="stat-label">異常 / 失敗</p>
+          <h3 class="stat-value" id="failCount">-</h3>
         </div>
+      </div>
+    </section>
 
-        <div class="f w2">
-          <label>結果</label>
-          <select id="result_status"></select>
+    <section class="filter-section">
+      <div class="filter-grid">
+        <div class="input-group">
+          <label>策略編號 (Run ID)</label>
+          <input type="text" id="filter_run_id" placeholder="Ex: 2025..." />
         </div>
-
-        <div class="f">
-          <label>商品</label>
-          <input id="product" />
+        <div class="input-group">
+          <label>帳號 (Account)</label>
+          <input type="text" id="filter_account" placeholder="Ex: 981..." />
         </div>
-
-        <div class="f">
-          <label>帳號</label>
-          <input id="account_no" />
+        <div class="input-group">
+          <label>商品 (Symbol)</label>
+          <input type="text" id="filter_product" placeholder="Ex: TX" />
         </div>
-
-        <div class="f">
-          <label>Run ID</label>
-          <input id="run_id" />
-        </div>
-
-        <div class="f w2 checkboxField">
-          <label>顯示設定</label>
-          <label class="checkbox">
-            <input type="checkbox" id="hide_check_steps" checked />
-            隱藏999 CHECK步驟
-          </label>
-        </div>
-
-        <div class="f">
-          <label>每頁筆數</label>
-          <select id="page_size">
-            <option>10</option>
-            <option selected>20</option>
-            <option>50</option>
-            <option>100</option>
+        <div class="input-group">
+          <label>步驟類型 (Step Type)</label>
+          <select id="filter_step_type">
+            <option value="">全部</option>
+            <option value="CHECK">CHECK</option>
+            <option value="ORDER">ORDER</option>
+            <option value="CANCELED">CANCELED</option>
           </select>
         </div>
+        <div class="input-group">
+          <label>狀態 (Status)</label>
+          <select id="filter_status">
+            <option value="">全部</option>
+            <option value="S">成功 (Success)</option>
+            <option value="F">失敗 (Fail)</option>
+          </select>
+        </div>
+        <div class="filter-actions">
+          <button class="btn primary full-width" id="applyBtn"><i class="ri-search-line"></i> 查詢</button>
+        </div>
+      </div>
+      
+      <div class="active-filters" id="activeFilters"></div>
+    </section>
 
+    <div class="table-container">
+      <div class="table-toolbar">
+        <div class="toolbar-left">
+          <span class="sort-indicator" id="sortChip" style="display:none"></span>
+        </div>
+        <div class="pagination">
+          <span class="page-info" id="pageInfo">Page 1</span>
+          <div class="btn-group">
+            <button class="btn icon-only" id="prevBtn"><i class="ri-arrow-left-s-line"></i></button>
+            <button class="btn icon-only" id="nextBtn"><i class="ri-arrow-right-s-line"></i></button>
+          </div>
+        </div>
       </div>
 
-      <div class="activeFilters" id="activeFilters"></div>
-
-      <div class="actions">
-        <button class="btn ghost" id="resetBtn">重設</button>
-        <button class="btn" id="exportBtn">匯出 CSV</button>
-        <button class="btn primary" id="applyBtn">套用</button>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th width="40"></th> <th data-k="run_id">策略編號 <i class="ri-arrow-up-down-line sort-icon"></i></th>
+              <th data-k="account_no">帳號</th>
+              <th data-k="product">商品</th>
+              <th data-k="strategy_type">策略類型</th>
+              <th data-k="step_seq" class="right">序號</th>
+              <th data-k="step_type">步驟類型</th>
+              <th data-k="start_time">時間 <i class="ri-arrow-up-down-line sort-icon"></i></th>
+              <th data-k="msg_status">狀態</th>
+            </tr>
+          </thead>
+          <tbody id="tb">
+            </tbody>
+        </table>
       </div>
     </div>
-  </div>
 
-  <!-- 表格 -->
-  <div class="card tableWrap">
-    <div class="toolbar">
-      <div class="chip" style="visibility: hidden;">排序：<span id="sortChip"></span></div>
-      <div class="pagination">
-        <button class="btn" id="prevBtn">上一頁</button>
-        <span id="pageInfo"></span>
-        <button class="btn" id="nextBtn">下一頁</button>
-      </div>
-    </div>
-
-    <div class="tableScroll">
-      <table>
-        <thead>
-          <tr>
-            <th data-k="run_id">策略編號</th>
-            <th data-k="account_no">帳號</th>
-            <th data-k="product">商品</th>
-            <th data-k="product">月份</th>
-            <th data-k="strategy_type">策略類型</th>
-            <th data-k="step_seq">步驟序</th>
-            <th data-k="step_type">步驟類型</th>
-            <th data-k="step_sub_type">步驟說明</th>
-            <th data-k="result_status">結果</th>
-            <th data-k="start_time">執行時間</th>
-            <th data-k="start_time">執行人員</th>
-            <th>委託資訊</th>
-          </tr>
-        </thead>
-        <tbody id="tb"></tbody>
-      </table>
-    </div>
-  </div>
-
+  </main>
 </div>
 
 <script src="app.js"></script>
