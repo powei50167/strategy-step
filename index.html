@@ -11,26 +11,18 @@
 <div class="wrap">
 
   <header class="pageHeader">
-    <div>
-      <p class="eyebrow">策略監控中心</p>
-      <h1>策略步驟明細查詢</h1>
-      <p class="subtext">快速篩選、即時摘要、狀態一目了然。</p>
-    </div>
     <div class="headerMeta">
-      <div class="metaItem">
-        <span class="metaLabel">最近更新</span>
-        <span class="metaValue" id="lastUpdated">-</span>
-      </div>
-      <div class="metaItem">
-        <span class="metaLabel">資料筆數</span>
-        <span class="metaValue" id="totalCount">-</span>
-      </div>
     </div>
   </header>
 
   <section class="summaryGrid">
     <div class="summaryCard">
-      <p>符合條件筆數</p>
+      <p>帳號數量</p>
+      <h3 id="strategyCount">-</h3>
+      <span class="trend">跨策略統計</span>
+    </div>
+    <div class="summaryCard">
+      <p>總步驟數</p>
       <h3 id="filteredCount">-</h3>
       <span class="trend" id="filteredHint">套用條件後更新</span>
     </div>
@@ -44,11 +36,7 @@
       <h3 id="failCount">-</h3>
       <span class="trend">優先檢視異常</span>
     </div>
-    <div class="summaryCard">
-      <p>策略數量</p>
-      <h3 id="strategyCount">-</h3>
-      <span class="trend">跨策略統計</span>
-    </div>
+
   </section>
 
   <!-- 查詢條件 -->
@@ -122,7 +110,7 @@
   <!-- 表格 -->
   <div class="card tableWrap">
     <div class="toolbar">
-      <div class="chip">排序：<span id="sortChip"></span></div>
+      <div class="chip" style="visibility: hidden;">排序：<span id="sortChip"></span></div>
       <div class="pagination">
         <button class="btn" id="prevBtn">上一頁</button>
         <span id="pageInfo"></span>
